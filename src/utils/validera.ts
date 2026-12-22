@@ -13,14 +13,32 @@ export const MAX_PRIS = 1000;
 //                       inte heltal → "Använd hela kronor." | under 1 → "Priset måste vara minst 1 kr." | över MAX_PRIS → `Priset får vara högst ${MAX_PRIS} kr.`
 //   agare (efter trim): tomt → "Skriv ditt namn." | under 2 tecken → "Namnet måste vara minst 2 tecken."
 export function validera(f: PrylFormular): Fel {
-  void f;
   const fel: Fel = {};
+  const namn = f.namn.trim();
+  const pris = Number(f.pris);
+  const agare = f.agare.trim();
+
+  if (namn === "") fel.namn = "Skriv vad prylen heter."
+  else if (namn.length < 2) fel.namn = "Namnet måste vara minst 2 tecken."
+  else if (namn.length > 40) fel.namn = "Namnet får vara högst 40 tecken."
+
+  if (f.kategori === "") fel.kategori = "Välj en kategori."
+
+  if (f.pris.trim() === "") fel.pris =  "Ange ett pris per dag."
+  else if (!Number.isFinite(pris)) fel.pris = "Priset måste vara ett tal."
+  else if (!Number.isInteger(pris)) fel.pris = "Använd hela kronor."
+  else if (pris < 1) fel.pris = "Priset måste vara minst 1 kr."
+  else if (pris > MAX_PRIS) fel.pris = `Priset får vara högst ${MAX_PRIS} kr.`
+
+  if (agare === "") fel.agare = "Skriv ditt namn."
+  else if (agare.length < 2) fel.agare = "Namnet måste vara minst 2 tecken."
+
   return fel;
 }
 
 // UPPGIFT: true om fel-objektet inte har några nycklar (Object.keys(fel).length === 0).
 export function arGiltigt(fel: Fel): boolean {
-  void fel;
+  if (Object.keys(fel).length === 0) return true;
   return false;
 }
 
@@ -42,6 +60,5 @@ export function tillPryl(f: PrylFormular, id: number): Pryl {
 
 // UPPGIFT: högsta id + 1, eller 1 om listan är tom (tips: reduce med Math.max, startvärde 0).
 export function nastaId(prylar: Pryl[]): number {
-  void prylar;
-  return 0;
+  return prylar.reduce((max, p) => Math.max(max, p.id), 0) + 1;
 }
