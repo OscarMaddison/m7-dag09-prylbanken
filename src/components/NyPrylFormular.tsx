@@ -16,22 +16,52 @@
 import type { PrylFormular } from "../types.ts";
 import { kategorier } from "../data/kategorier.ts";
 import Button from "./Button.tsx";
+import { useState } from "react";
+import { tomtFormular, validera, arGiltigt } from "../utils/validera.ts";
+import type { ChangeEvent, SubmitEvent } from "react";
+
+const [formular, setFormular] = useState<PrylFormular>(tomtFormular);
+const [forsoktSkicka, setForsoktSkicka] = useState(false);
+const [skapad, setSkapad] = useState<string | null>(null);
+
+const fel = validera(formular);
+const synligaFel = forsoktSkicka ? fel : {};
 
 type NyPrylFormularProps = {
   onSkapa: (formular: PrylFormular) => void;
 };
 
+function hanteraAndring(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+  const { name, value } = e.target;
+
+  setFormular({ ...formular, [name]: value });
+  setSkapad(null);
+}
+
+function hanteraSkicka(e: SubmitEvent<HTMLFormElement>) {
+  e.preventDefault();
+
+  setForsoktSkicka(true);
+  if (!arGiltigt(fel)) return;
+
+  //onSkapa(formular);
+  setSkapad(formular.namn.trim());
+  setFormular(tomtFormular);
+  setForsoktSkicka(false);
+}
+
 export default function NyPrylFormular({ onSkapa }: NyPrylFormularProps) {
-  void onSkapa;
   return (
-    <form className="formular" aria-label="Lägg ut en pryl" noValidate>
+    //{antalFel > 0 ? <p role="alert">Rätta {antalFel} fel innan du skickar.</p> : null }
+    <form className="formular" aria-label="Lägg ut en pryl" onSubmit={hanteraSkicka} noValidate>
       <label>
         Namn på prylen
-        <input name="namn" type="text" />
+        <input value={formular.namn} onChange={hanteraAndring} name="namn" type="text" aria-invalid={synligaFel.namn ? true : undefined} aria-describedby={synligaFel.namn ? "fel-namn" : undefined} />
+        <p id="fel-namn" className="formular__fel">{synligaFel.namn}</p>
       </label>
       <label>
         Kategori
-        <select name="kategori">
+        <select value={formular.kategori} onChange={hanteraAndring} name="kategori" aria-invalid={synligaFel.kategori ? true : undefined} aria-describedby={synligaFel.kategori ? "fel-kategori" : undefined}>
           <option value="">Välj kategori…</option>
           {kategorier.map((k) => (
             <option key={k} value={k}>
@@ -39,14 +69,17 @@ export default function NyPrylFormular({ onSkapa }: NyPrylFormularProps) {
             </option>
           ))}
         </select>
+        <p id="fel-kategori" className="formular__fel">{synligaFel.kategori}</p>
       </label>
       <label>
         Pris per dag (kr)
-        <input name="pris" type="text" inputMode="numeric" />
+        <input value={formular.pris} onChange={hanteraAndring} name="pris" type="text" inputMode="numeric" aria-invalid={synligaFel.pris ? true : undefined} aria-describedby={synligaFel.pris ? "fel-pris" : undefined} />
+        <p id="fel-pris" className="formular__fel">{synligaFel.pris}</p>
       </label>
       <label>
         Ditt namn
-        <input name="agare" type="text" />
+        <input value={formular.agare} onChange={hanteraAndring} name="agare" type="text" aria-invalid={synligaFel.agare ? true : undefined} aria-describedby={synligaFel.agare ? "fel-agare" : undefined} />
+        <p id="fel-agare" className="formular__fel">{synligaFel.agare}</p>
       </label>
       <Button type="submit">Lägg ut prylen</Button>
     </form>
